@@ -1,0 +1,18 @@
+{
+  "servers": {
+    "spectrum-mcp": {
+      "type": "stdio",
+      "command": "/Users/arslan.afzal/sandbox/spectrum-server/spectrum-mcp/.venv/bin/python",
+      "args": ["-m", "connector"],
+      "cwd": "/Users/arslan.afzal/sandbox/spectrum-server/spectrum-mcp",
+      "autoStart": true,
+      "env": {
+        "SPECTRUM_BASE_URL": "http://localhost:18080",
+        "SPECTRUM_USERNAME": "admin",
+        "SPECTRUM_PASSWORD": "admin"
+      }
+    }
+  }
+}
+
+

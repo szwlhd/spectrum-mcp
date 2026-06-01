@@ -1,0 +1,3909 @@
+[
+  {
+    "action_id": "addr.validate",
+    "domain": "addressing",
+    "title": "Validate Address",
+    "description": "Validates and standardises a US, Canadian, or international postal address. Returns CASS/DPV deliverability flags, corrected address components, and match confidence.",
+    "keywords": [
+      "validate",
+      "address",
+      "postal",
+      "standardise",
+      "usps",
+      "cass",
+      "dpv",
+      "deliverable",
+      "us",
+      "canada",
+      "international"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {
+        "AddressLine1": {
+          "type": "string",
+          "description": "Primary address line (street number and name)"
+        },
+        "AddressLine2": {
+          "type": "string",
+          "description": "Secondary address line (suite, apt, etc.)"
+        },
+        "City": {
+          "type": "string",
+          "description": "City name"
+        },
+        "StateProvince": {
+          "type": "string",
+          "description": "State or province code (e.g. NY, ON)"
+        },
+        "PostalCode": {
+          "type": "string",
+          "description": "ZIP or postal code"
+        },
+        "Country": {
+          "type": "string",
+          "description": "ISO country code or name (e.g. USA, CAN)",
+          "default": "USA"
+        },
+        "FirmName": {
+          "type": "string",
+          "description": "Company or firm name for business addresses"
+        },
+        "PerformDPV": {
+          "type": "string",
+          "description": "Enable USPS Delivery Point Validation (Y/N)",
+          "default": "Y"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "AddressLine1": "1 Global View",
+          "City": "Troy",
+          "StateProvince": "NY",
+          "PostalCode": "12180",
+          "Country": "USA"
+        },
+        "output": {
+          "output_port": [
+            {
+              "AddressLine1": "1 GLOBAL VW",
+              "City": "TROY",
+              "StateProvince": "NY",
+              "PostalCode": "12180-8371",
+              "Confidence": "95",
+              "DPV": "Y",
+              "RecordType": "S",
+              "Status.Code": "0",
+              "Status.Description": "Success"
+            }
+          ]
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/rest/ValidateAddress/results.json",
+      "op_name": null,
+      "param_prefix": "Data.",
+      "response_key": "output_port"
+    },
+    "notes": "Key output fields: Confidence (0-100), DPV (Y/S/D/N), RecordType (F/G/H/P/R/S), PostalCode (ZIP+4 when available). Use PerformDPV=Y for deliverability checking."
+  },
+  {
+    "action_id": "addr.global_validate",
+    "domain": "addressing",
+    "title": "Global Address Validation",
+    "description": "Validates addresses for 240+ countries using GAV (Global Address Validation) database. Returns standardised address, match score, and country-specific codes.",
+    "keywords": [
+      "global",
+      "validate",
+      "address",
+      "international",
+      "world",
+      "country",
+      "gav",
+      "standardise",
+      "multi-country"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "Country"
+      ],
+      "properties": {
+        "AddressLine1": {
+          "type": "string",
+          "description": "Primary address line"
+        },
+        "AddressLine2": {
+          "type": "string",
+          "description": "Secondary address line"
+        },
+        "AddressLine3": {
+          "type": "string",
+          "description": "Third address line"
+        },
+        "City": {
+          "type": "string",
+          "description": "City or locality"
+        },
+        "StateProvince": {
+          "type": "string",
+          "description": "State, province, or region"
+        },
+        "PostalCode": {
+          "type": "string",
+          "description": "Postal or zip code"
+        },
+        "Country": {
+          "type": "string",
+          "description": "ISO 2-letter or 3-letter country code (e.g. US, GB, DE, AU)"
+        },
+        "FirmName": {
+          "type": "string",
+          "description": "Company or firm name"
+        },
+        "DefaultCountry": {
+          "type": "string",
+          "description": "Fallback country when not specified in address"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "AddressLine1": "10 Downing Street",
+          "City": "London",
+          "PostalCode": "SW1A 2AA",
+          "Country": "GB"
+        },
+        "output": {
+          "output_port": [
+            {
+              "AddressLine1": "10 DOWNING ST",
+              "City": "LONDON",
+              "PostalCode": "SW1A 2AA",
+              "Country": "UNITED KINGDOM",
+              "Confidence": "100",
+              "Status.Code": "0"
+            }
+          ]
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/rest/GlobalAddressValidation/result.json",
+      "op_name": null,
+      "param_prefix": "Data.",
+      "response_key": "output_port"
+    },
+    "notes": "Requires GAV or GAVUS database licence. Supports structured and unstructured input. Returns country-specific postal codes and administrative codes."
+  },
+  {
+    "action_id": "addr.candidates",
+    "domain": "addressing",
+    "title": "Get Candidate Addresses",
+    "description": "Returns a ranked list of candidate address matches for an ambiguous or partial address. Useful for address disambiguation and correction workflows.",
+    "keywords": [
+      "candidates",
+      "address",
+      "match",
+      "ambiguous",
+      "suggest",
+      "correct",
+      "multiple",
+      "options",
+      "lookup"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {
+        "AddressLine1": {
+          "type": "string",
+          "description": "Primary address line"
+        },
+        "AddressLine2": {
+          "type": "string",
+          "description": "Secondary address line"
+        },
+        "City": {
+          "type": "string",
+          "description": "City name"
+        },
+        "StateProvince": {
+          "type": "string",
+          "description": "State or province"
+        },
+        "PostalCode": {
+          "type": "string",
+          "description": "ZIP or postal code"
+        },
+        "Country": {
+          "type": "string",
+          "description": "ISO country code",
+          "default": "USA"
+        },
+        "FirmName": {
+          "type": "string",
+          "description": "Firm or company name"
+        },
+        "MaximumResults": {
+          "type": "string",
+          "description": "Maximum number of candidates to return (default 10)",
+          "default": "10"
+        },
+        "StreetMatchingStrictness": {
+          "type": "string",
+          "description": "Street matching strictness: C (close), M (moderate), R (relaxed)",
+          "enum": [
+            "C",
+            "M",
+            "R"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "AddressLine1": "1 Global View",
+          "City": "Troy",
+          "StateProvince": "NY",
+          "Country": "USA",
+          "MaximumResults": "5"
+        },
+        "output": {
+          "output_port": [
+            {
+              "AddressLine1": "1 GLOBAL VW",
+              "City": "TROY",
+              "StateProvince": "NY",
+              "PostalCode": "12180-8371",
+              "Confidence": "95"
+            },
+            {
+              "AddressLine1": "1 GLOBAL DR",
+              "City": "TROY",
+              "StateProvince": "NY",
+              "PostalCode": "12180-1234",
+              "Confidence": "72"
+            }
+          ]
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/rest/GetCandidateAddresses/results.json",
+      "op_name": null,
+      "param_prefix": "Data.",
+      "response_key": "output_port"
+    },
+    "notes": "Returns up to 100 candidates. Each candidate includes Confidence score. Use StreetMatchingStrictness=R for fuzzy matching."
+  },
+  {
+    "action_id": "addr.typeahead",
+    "domain": "addressing",
+    "title": "Global Type-Ahead Address Suggestions",
+    "description": "Provides real-time typeahead address suggestions as the user types. Supports US, Canada, and international addresses. Returns ranked candidates for address autocomplete UIs.",
+    "keywords": [
+      "typeahead",
+      "autocomplete",
+      "address",
+      "suggest",
+      "lookup",
+      "partial",
+      "global",
+      "search",
+      "interactive"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "AddressLine1"
+      ],
+      "properties": {
+        "AddressLine1": {
+          "type": "string",
+          "description": "Partial or full address line being typed"
+        },
+        "City": {
+          "type": "string",
+          "description": "City filter (optional)"
+        },
+        "StateProvince": {
+          "type": "string",
+          "description": "State/province filter (optional)"
+        },
+        "PostCode": {
+          "type": "string",
+          "description": "Postal code filter (optional)"
+        },
+        "Country": {
+          "type": "string",
+          "description": "ISO country code",
+          "default": "US"
+        },
+        "MaxCandidates": {
+          "type": "string",
+          "description": "Maximum suggestions to return (1-100)",
+          "default": "10"
+        },
+        "SearchLevel": {
+          "type": "string",
+          "description": "Search granularity: ADDRESS, STREET, CITY, POSTALCODE",
+          "default": "ADDRESS"
+        },
+        "FuzzyMatch": {
+          "type": "string",
+          "description": "Enable fuzzy matching (Y/N)",
+          "default": "N"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "AddressLine1": "1 Global",
+          "Country": "US",
+          "MaxCandidates": "5"
+        },
+        "output": {
+          "candidates": [
+            {
+              "AddressLine1": "1 GLOBAL VW",
+              "City": "TROY",
+              "StateProvince": "NY",
+              "PostalCode": "12180"
+            },
+            {
+              "AddressLine1": "1 GLOBAL DR",
+              "City": "HENDERSON",
+              "StateProvince": "NV",
+              "PostalCode": "89002"
+            }
+          ]
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/rest/GlobalTypeAhead/result.json",
+      "op_name": null,
+      "param_prefix": "Data.",
+      "response_key": "candidates"
+    },
+    "notes": "Designed for real-time UIs. Use MaxCandidates=5-10 for responsive feel. FuzzyMatch=Y helps with typos."
+  },
+  {
+    "action_id": "addr.city_state_from_zip",
+    "domain": "addressing",
+    "title": "Get City and State from ZIP/Postal Code",
+    "description": "Looks up the city and state/province for a given US ZIP code or Canadian postal code. Returns all cities associated with the postal code.",
+    "keywords": [
+      "city",
+      "state",
+      "province",
+      "zip",
+      "postal",
+      "code",
+      "lookup",
+      "zip-to-city",
+      "postalcode"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "PostalCode"
+      ],
+      "properties": {
+        "PostalCode": {
+          "type": "string",
+          "description": "US ZIP code (5-digit or ZIP+4) or Canadian postal code"
+        },
+        "Country": {
+          "type": "string",
+          "description": "Country to search: US or Canada",
+          "default": "US"
+        },
+        "MaximumResults": {
+          "type": "string",
+          "description": "Max cities to return",
+          "default": "10"
+        },
+        "OutputVanityCity": {
+          "type": "string",
+          "description": "Include vanity city names (Y/N)",
+          "default": "N"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "PostalCode": "12180",
+          "Country": "US"
+        },
+        "output": {
+          "output_port": [
+            {
+              "City": "TROY",
+              "StateProvince": "NY",
+              "PostalCode": "12180",
+              "Country": "USA"
+            }
+          ]
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/rest/GetCityStateProvince/results.json",
+      "op_name": null,
+      "param_prefix": "Data.",
+      "response_key": "output_port"
+    },
+    "notes": "Supports US ZIP codes and Canadian postal codes. A single ZIP may map to multiple cities (default and vanity names)."
+  },
+  {
+    "action_id": "addr.postal_codes_for_city",
+    "domain": "addressing",
+    "title": "Get Postal Codes for City",
+    "description": "Returns all ZIP or postal codes for a given city and state/province. Useful for geographic coverage lookups and mailing list preparation.",
+    "keywords": [
+      "postal",
+      "zip",
+      "code",
+      "city",
+      "state",
+      "lookup",
+      "all",
+      "zips",
+      "range"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "City",
+        "StateProvince"
+      ],
+      "properties": {
+        "City": {
+          "type": "string",
+          "description": "City name"
+        },
+        "StateProvince": {
+          "type": "string",
+          "description": "State or province code (e.g. NY, CA)"
+        },
+        "Country": {
+          "type": "string",
+          "description": "Country code",
+          "default": "US"
+        },
+        "OutputVanityCity": {
+          "type": "string",
+          "description": "Include vanity city results (Y/N)",
+          "default": "N"
+        },
+        "OutputCityType": {
+          "type": "string",
+          "description": "City type filter: ALL, DEFAULT, PREFERRED",
+          "default": "ALL"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "City": "Troy",
+          "StateProvince": "NY",
+          "Country": "US"
+        },
+        "output": {
+          "output_port": [
+            {
+              "PostalCode": "12180",
+              "City": "TROY",
+              "StateProvince": "NY"
+            },
+            {
+              "PostalCode": "12181",
+              "City": "TROY",
+              "StateProvince": "NY"
+            },
+            {
+              "PostalCode": "12182",
+              "City": "TROY",
+              "StateProvince": "NY"
+            }
+          ]
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/rest/GetPostalCodes/results.json",
+      "op_name": null,
+      "param_prefix": "Data.",
+      "response_key": "output_port"
+    },
+    "notes": "Returns all postal codes for the city. Supports US and Canada."
+  },
+  {
+    "action_id": "geo.geocode",
+    "domain": "geocoding",
+    "title": "Global Geocode",
+    "description": "Geocodes an address to latitude/longitude coordinates worldwide. Returns WGS84 coordinates with match score and geocode level (rooftop, interpolated, centroid, etc.).",
+    "keywords": [
+      "geocode",
+      "address",
+      "latitude",
+      "longitude",
+      "coordinates",
+      "location",
+      "global",
+      "wgs84",
+      "map"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "mainAddressLine"
+      ],
+      "properties": {
+        "mainAddressLine": {
+          "type": "string",
+          "description": "Full single-line address (e.g. '1 Global View Troy NY 12180')"
+        },
+        "country": {
+          "type": "string",
+          "description": "ISO country code (e.g. USA, GBR, CAN)",
+          "default": "USA"
+        },
+        "addressNumber": {
+          "type": "string",
+          "description": "House or building number"
+        },
+        "streetName": {
+          "type": "string",
+          "description": "Street name without house number"
+        },
+        "areaName1": {
+          "type": "string",
+          "description": "State or province (e.g. NY)"
+        },
+        "areaName2": {
+          "type": "string",
+          "description": "County"
+        },
+        "areaName3": {
+          "type": "string",
+          "description": "City"
+        },
+        "postCode1": {
+          "type": "string",
+          "description": "Primary postal code (ZIP)"
+        },
+        "postCode2": {
+          "type": "string",
+          "description": "ZIP+4 or secondary postal code"
+        },
+        "placeName": {
+          "type": "string",
+          "description": "Firm or place name"
+        },
+        "unitType": {
+          "type": "string",
+          "description": "Unit type (APT, STE, etc.)"
+        },
+        "unitValue": {
+          "type": "string",
+          "description": "Unit number"
+        },
+        "maxReturnedCandidates": {
+          "type": "integer",
+          "description": "Max candidates to return (1-10)",
+          "default": 1
+        },
+        "matchMode": {
+          "type": "string",
+          "description": "Match mode: STANDARD, RELAXED, EXACT, INTERACTIVE, CASS",
+          "default": "STANDARD"
+        },
+        "fallbackToGeographic": {
+          "type": "boolean",
+          "description": "Fall back to geographic centroid if no street match",
+          "default": true
+        },
+        "fallbackToPostal": {
+          "type": "boolean",
+          "description": "Fall back to postal centroid if no street match",
+          "default": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "mainAddressLine": "1 Global View Troy NY 12180",
+          "country": "USA"
+        },
+        "output": {
+          "candidates": [
+            {
+              "precisionCode": "AA1",
+              "matchCode": "S4",
+              "confidence": 95,
+              "geometry": {
+                "type": "Point",
+                "coordinates": [
+                  -73.6964,
+                  42.6866
+                ]
+              },
+              "address": {
+                "mainAddressLine": "1 GLOBAL VW",
+                "areaName1": "NY",
+                "areaName3": "TROY",
+                "postCode1": "12180",
+                "postCode2": "8371",
+                "country": "USA"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "POST",
+      "path": "/rest/GlobalGeocode/geocode",
+      "op_name": null,
+      "param_prefix": null,
+      "response_key": "responses.0.candidates",
+      "body_builder": "geocode_envelope"
+    },
+    "notes": "POST body is built automatically from inputs into the addresses[] array with preferences. precisionCode: AA1=rooftop, AA3=parcel centroid, AS4=street interpolated, AS5=street centroid. Confidence 80+ is high quality. matchMode RELAXED increases recall for fuzzy addresses."
+  },
+  {
+    "action_id": "geo.reverse",
+    "domain": "geocoding",
+    "title": "Reverse GeoTAX Info Lookup",
+    "description": "Converts latitude/longitude coordinates to address and tax jurisdiction information including county, city, state, fire district, and school district codes.",
+    "keywords": [
+      "reverse",
+      "geocode",
+      "coordinates",
+      "address",
+      "latitude",
+      "longitude",
+      "tax",
+      "jurisdiction",
+      "county",
+      "district"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "InputLatitude",
+        "InputLongitude"
+      ],
+      "properties": {
+        "InputLatitude": {
+          "type": "number",
+          "description": "Latitude in decimal degrees (WGS84)",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "InputLongitude": {
+          "type": "number",
+          "description": "Longitude in decimal degrees (WGS84)",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "BufferWidth": {
+          "type": "string",
+          "description": "Search radius around coordinates (in DistanceUnits)",
+          "default": "0"
+        },
+        "DistanceUnits": {
+          "type": "string",
+          "description": "Units for buffer: FEET, METERS, MILES, KM",
+          "default": "FEET"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "InputLatitude": 42.6866,
+          "InputLongitude": -73.6964
+        },
+        "output": {
+          "output_port": [
+            {
+              "GeoTAXKey": "361090003001",
+              "County": "RENSSELAER",
+              "CountyFIPS": "36109",
+              "City": "TROY",
+              "StateProvince": "NY",
+              "PostalCode": "12180",
+              "Latitude": "42.686600",
+              "Longitude": "-73.696400"
+            }
+          ]
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/rest/ReverseGeoTAXInfoLookup/results.json",
+      "op_name": null,
+      "param_prefix": "Data.",
+      "response_key": "output_port"
+    },
+    "notes": "Returns tax jurisdiction codes (GeoTAX key), fire district, school district, and MCD codes when available. Requires GTX database."
+  },
+  {
+    "action_id": "geo.assign_tax_info",
+    "domain": "geocoding",
+    "title": "Assign GeoTAX Info",
+    "description": "Assigns tax jurisdiction information to an address, including GeoTAX key, county FIPS, fire district, school district, MCD codes, and special tax district codes.",
+    "keywords": [
+      "tax",
+      "jurisdiction",
+      "geotax",
+      "county",
+      "fips",
+      "district",
+      "fire",
+      "school",
+      "address",
+      "assign"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {
+        "AddressLine1": {
+          "type": "string",
+          "description": "Street address line 1"
+        },
+        "AddressLine2": {
+          "type": "string",
+          "description": "Street address line 2"
+        },
+        "City": {
+          "type": "string",
+          "description": "City name"
+        },
+        "StateProvince": {
+          "type": "string",
+          "description": "State abbreviation"
+        },
+        "PostalCode": {
+          "type": "string",
+          "description": "ZIP code"
+        },
+        "Country": {
+          "type": "string",
+          "description": "Country code",
+          "default": "USA"
+        },
+        "LatLongFormat": {
+          "type": "string",
+          "description": "Coordinate format: DecimalDegrees or DMS",
+          "default": "DecimalDegrees"
+        },
+        "DistanceUnits": {
+          "type": "string",
+          "description": "Distance units: FEET or METERS",
+          "default": "FEET"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "AddressLine1": "1 Global View",
+          "City": "Troy",
+          "StateProvince": "NY",
+          "PostalCode": "12180"
+        },
+        "output": {
+          "output_port": [
+            {
+              "GeoTAXKey": "361090003001",
+              "GeoTAXKeyType": "L",
+              "CountyFIPS": "36109",
+              "County": "RENSSELAER",
+              "StateCode": "36",
+              "CityCode": "765",
+              "FireDistrictCode": "01",
+              "Latitude": "42.686600",
+              "Longitude": "-73.696400",
+              "MatchCode": "AS0"
+            }
+          ]
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/rest/AssignGeoTAXInfo/results.json",
+      "op_name": null,
+      "param_prefix": "Data.",
+      "response_key": "output_port"
+    },
+    "notes": "GeoTAXKey uniquely identifies the tax jurisdiction. GeoTAXKeyType: L=lot level, E=extended, I=interpolated. Requires GTX database licence."
+  },
+  {
+    "action_id": "geo.distance",
+    "domain": "geocoding",
+    "title": "Calculate Distance",
+    "description": "Calculates the great-circle (haversine) distance between two geographic coordinate pairs in miles or kilometres.",
+    "keywords": [
+      "distance",
+      "calculate",
+      "miles",
+      "kilometers",
+      "km",
+      "coordinates",
+      "haversine",
+      "great-circle",
+      "between",
+      "points"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "FirstLatitude",
+        "FirstLongitude",
+        "SecondLatitude",
+        "SecondLongitude"
+      ],
+      "properties": {
+        "FirstLatitude": {
+          "type": "number",
+          "description": "Latitude of the first point (decimal degrees)",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "FirstLongitude": {
+          "type": "number",
+          "description": "Longitude of the first point (decimal degrees)",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "SecondLatitude": {
+          "type": "number",
+          "description": "Latitude of the second point (decimal degrees)",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "SecondLongitude": {
+          "type": "number",
+          "description": "Longitude of the second point (decimal degrees)",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "ReturnUnits": {
+          "type": "string",
+          "description": "Distance unit: MILES or KM",
+          "enum": [
+            "MILES",
+            "KM"
+          ],
+          "default": "MILES"
+        },
+        "LatLongFormat": {
+          "type": "string",
+          "description": "Coordinate format: DecimalDegrees (default) or DMS",
+          "default": "DecimalDegrees"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "FirstLatitude": 42.6866,
+          "FirstLongitude": -73.6964,
+          "SecondLatitude": 30.2747,
+          "SecondLongitude": -97.7404,
+          "ReturnUnits": "MILES"
+        },
+        "output": {
+          "output_port": [
+            {
+              "Distance": "1547.32",
+              "Units": "Miles"
+            }
+          ]
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/rest/CalculateDistance/results.json",
+      "op_name": null,
+      "param_prefix": "Data.",
+      "response_key": "output_port"
+    },
+    "notes": "Uses Haversine formula for great-circle distance. Does not account for road routing. For driving distance use a routing service."
+  },
+  {
+    "action_id": "geo.enrichment_lookup",
+    "domain": "geocoding",
+    "title": "Geo Enrichment Lookup",
+    "description": "Enriches a geographic location key with additional demographic, property, or spatial data from Precisely's enrichment datasets (Boundaries, Points of Interest, Demographics, etc.).",
+    "keywords": [
+      "enrichment",
+      "geo",
+      "demographics",
+      "poi",
+      "boundary",
+      "dataset",
+      "lookup",
+      "key",
+      "spatial",
+      "property"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "lookupKey"
+      ],
+      "properties": {
+        "lookupKey": {
+          "type": "string",
+          "description": "Geographic lookup key (e.g. PB Key, GeoTAX key, or custom key)"
+        },
+        "DatasetName": {
+          "type": "string",
+          "description": "Name of the enrichment dataset to query"
+        },
+        "Database": {
+          "type": "string",
+          "description": "Database identifier for the enrichment data"
+        },
+        "LookupKey": {
+          "type": "string",
+          "description": "Key type hint for the lookup"
+        },
+        "SingleResult": {
+          "type": "string",
+          "description": "Return only single best match (Y/N)",
+          "default": "Y"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "lookupKey": "P0000GL41LL6",
+          "DatasetName": "Demographics",
+          "Database": "GeoEnrichment"
+        },
+        "output": {
+          "output_port": [
+            {
+              "Status.Code": "0",
+              "Status.Description": "Success",
+              "TotalPopulation": "42500",
+              "MedianHouseholdIncome": "55000"
+            }
+          ]
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/rest/GeoEnrichmentLookup/result.json",
+      "op_name": null,
+      "param_prefix": "Data.",
+      "response_key": "output_port"
+    },
+    "notes": "Available datasets vary by licence. Common datasets: Demographics, Boundaries, PropertyAttributes, PointsOfInterest. LookupKey is typically a PB Key from a geocode result."
+  },
+  {
+    "action_id": "data.us_database_lookup",
+    "domain": "data",
+    "title": "US Database Lookup",
+    "description": "Looks up a US address record directly in the Precisely reference database using structured address components. Returns matching records with full address details and PB Key.",
+    "keywords": [
+      "database",
+      "lookup",
+      "us",
+      "address",
+      "record",
+      "pbkey",
+      "reference",
+      "search",
+      "street",
+      "house"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {
+        "LastLine": {
+          "type": "string",
+          "description": "City, state ZIP last line (e.g. 'Troy NY 12180')"
+        },
+        "StreetName": {
+          "type": "string",
+          "description": "Street name without house number"
+        },
+        "HouseNumber": {
+          "type": "string",
+          "description": "House or building number"
+        },
+        "ApartmentNumber": {
+          "type": "string",
+          "description": "Apartment or suite number"
+        },
+        "MaxCandidates": {
+          "type": "string",
+          "description": "Maximum records to return (1-100)",
+          "default": "10"
+        },
+        "Database": {
+          "type": "string",
+          "description": "Database to use (GAVUS)",
+          "default": "GAVUS"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "HouseNumber": "1",
+          "StreetName": "Global View",
+          "LastLine": "Troy NY 12180"
+        },
+        "output": {
+          "output_port": [
+            {
+              "AddressLine1": "1 GLOBAL VW",
+              "City": "TROY",
+              "StateProvince": "NY",
+              "PostalCode": "12180-8371",
+              "PBKey": "P0000GL41LL6",
+              "Confidence": "100",
+              "Status.Code": "0"
+            }
+          ]
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/rest/USDatabaseLookup/result.json",
+      "op_name": null,
+      "param_prefix": "Data.",
+      "response_key": "output_port"
+    },
+    "notes": "Returns PBKey (Precisely Building Key) — a unique persistent identifier for a building/address that can be used with GeoEnrichmentLookup. Requires GAVUS database."
+  },
+  {
+    "action_id": "data.parse_name",
+    "domain": "data",
+    "title": "Parse Person or Business Name",
+    "description": "Parses a full name string into structured components: prefix, first name, middle name, last name, suffix. Handles personal names in natural and reverse order, conjoined names (e.g. 'Mr. and Mrs. Smith'), and business names across multiple cultures. NOTE: Requires the 'Enhanced Given Names' data table to be installed on the Spectrum server.",
+    "keywords": [
+      "parse",
+      "name",
+      "person",
+      "first",
+      "last",
+      "middle",
+      "prefix",
+      "suffix",
+      "title",
+      "mr",
+      "mrs",
+      "conjoined",
+      "business",
+      "split",
+      "decompose",
+      "cultural",
+      "salutation"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "Data.Name"
+      ],
+      "properties": {
+        "Data.Name": {
+          "type": "string",
+          "description": "Full name string to parse (e.g. 'Mr. and Mrs. Smith', 'Dr. John Michael Smith Jr.')"
+        },
+        "Data.CultureCode": {
+          "type": "string",
+          "description": "Culture/language hint (e.g. en-US, es-MX, zh-CN)",
+          "default": "en-US"
+        },
+        "Option.ParseNaturalOrderPersonalNames": {
+          "type": "string",
+          "description": "Parse names in First Last order (Y/N)",
+          "default": "Y"
+        },
+        "Option.ParseReverseOrderPersonalNames": {
+          "type": "string",
+          "description": "Parse names in Last, First order (Y/N)",
+          "default": "Y"
+        },
+        "Option.ParseConjoinedNames": {
+          "type": "string",
+          "description": "Parse conjoined names like 'Mr. and Mrs. Smith' (Y/N)",
+          "default": "Y"
+        },
+        "Option.SplitConjoinedNames": {
+          "type": "string",
+          "description": "Split conjoined names into separate person records (Y/N)",
+          "default": "Y"
+        },
+        "Option.ParseBusinessNames": {
+          "type": "string",
+          "description": "Detect and parse business names (Y/N)",
+          "default": "Y"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "Name": "Dr. John Michael Smith Jr.",
+          "CultureCode": "en-US"
+        },
+        "output": {
+          "output_port": [
+            {
+              "NamePrefix": "DR",
+              "FirstName": "JOHN",
+              "MiddleName": "MICHAEL",
+              "LastName": "SMITH",
+              "NameSuffix": "JR",
+              "NameType": "PersonalName",
+              "Status.Code": "0"
+            }
+          ]
+        }
+      },
+      {
+        "input": {
+          "Name": "Acme Corporation LLC",
+          "ParseBusinessNames": "Y"
+        },
+        "output": {
+          "output_port": [
+            {
+              "FirmName": "ACME CORPORATION LLC",
+              "NameType": "BusinessName",
+              "Status.Code": "0"
+            }
+          ]
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/rest/OpenNameParser/results.json",
+      "op_name": null,
+      "param_prefix": null,
+      "response_key": "output_port"
+    },
+    "notes": "⚠️ Requires the 'Enhanced Given Names' data table to be installed on the Spectrum server. Will return HTTP 500 if this resource is missing. Input parameter 'Name' maps to query param 'Data.Name'; Option.* params pass through as-is. Supports 40+ cultures. NameType output: PersonalName, BusinessName, ConjoinedName. For conjoined names like 'Mr. and Mrs. Smith', set Option.ParseConjoinedNames=Y and Option.SplitConjoinedNames=Y."
+  },
+  {
+    "action_id": "mgmt.platform.version",
+    "domain": "management",
+    "title": "Get Spectrum Server Version",
+    "description": "Returns the Spectrum server version, build number, edition, and installed module versions.",
+    "keywords": [
+      "version",
+      "platform",
+      "server",
+      "build",
+      "edition",
+      "spectrum",
+      "management",
+      "info"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/ManagementAPIService",
+      "op_name": null,
+      "soap_operation": "getVersionInfo",
+      "soap_namespace": "http://api.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.platform.license",
+    "domain": "management",
+    "title": "Get Spectrum License Info",
+    "description": "Returns license details including expiry date, entitled modules, and feature flags.",
+    "keywords": [
+      "license",
+      "licence",
+      "expiry",
+      "modules",
+      "entitlement",
+      "management",
+      "platform"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/ManagementAPIService",
+      "op_name": null,
+      "soap_operation": "getLicenseInfo",
+      "soap_namespace": "http://api.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.platform.server_info",
+    "domain": "management",
+    "title": "Get Server Cluster Info",
+    "description": "Returns the Spectrum server version string and list of remote server descriptors in the cluster.",
+    "keywords": [
+      "server",
+      "cluster",
+      "remote",
+      "nodes",
+      "management",
+      "infrastructure"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/ServerManagerService",
+      "op_name": null,
+      "soap_operation": "getServerVersion",
+      "soap_namespace": "http://cluster.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.platform.gateway_config",
+    "domain": "management",
+    "title": "Get Gateway Configuration",
+    "description": "Returns the Spectrum gateway/proxy configuration including port bindings and security settings.",
+    "keywords": [
+      "gateway",
+      "configuration",
+      "proxy",
+      "management",
+      "platform",
+      "config"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/PlatformConfigurationManagerService",
+      "op_name": null,
+      "soap_operation": "getGatewayConfiguration",
+      "soap_namespace": "http://managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.platform.runtime_status",
+    "domain": "management",
+    "title": "Get Platform Runtime Status",
+    "description": "Returns runtime health metrics for the Spectrum platform including memory, threads, and uptime.",
+    "keywords": [
+      "runtime",
+      "health",
+      "status",
+      "platform",
+      "metrics",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/managers/PlatformRuntime",
+      "op_name": null,
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null,
+      "soap_action": null,
+      "soap_operation": null,
+      "soap_namespace": null,
+      "response_xpath": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.db.list",
+    "domain": "management",
+    "title": "List Database Resources",
+    "description": "Returns all configured database resources across all Spectrum modules — including name, product, module, status, and permissions.",
+    "keywords": [
+      "database",
+      "resources",
+      "configured",
+      "installed",
+      "datasets",
+      "db",
+      "modules",
+      "status"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": [
+          {
+            "name": "USA-TOMTOM",
+            "product": "GlobalGeocode",
+            "moduleLabel": "Global Geocode Dataset",
+            "status": {
+              "status": "Available"
+            },
+            "permissions": [
+              "READ",
+              "EXECUTE",
+              "WRITE"
+            ]
+          }
+        ]
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/managers/PlatformConfiguration/resource/dbresources",
+      "op_name": null,
+      "soap_operation": null,
+      "soap_namespace": null,
+      "soap_action": null,
+      "response_xpath": null,
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": "Returns an array of all configured DB resources. Each entry includes name, product, module, permissions, and per-node availability status."
+  },
+  {
+    "action_id": "mgmt.db.list_managers",
+    "domain": "management",
+    "title": "List Configured Managers",
+    "description": "Returns all configured Spectrum resource managers with their modules and JVM/memory settings.",
+    "keywords": [
+      "managers",
+      "modules",
+      "configured",
+      "platform",
+      "jvm",
+      "memory",
+      "settings"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": [
+          {
+            "name": "GlobalGeocode",
+            "label": "GlobalGeocode",
+            "modules": [
+              {
+                "name": "GlobalGeocode",
+                "label": "Global Geocode Dataset",
+                "minimumMemory": 2048
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/managers/PlatformConfiguration/resource/managers",
+      "op_name": null,
+      "soap_operation": null,
+      "soap_namespace": null,
+      "soap_action": null,
+      "response_xpath": null,
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": "Returns an array of all resource managers configured in Spectrum, with their modules, memory limits, and JVM properties."
+  },
+  {
+    "action_id": "mgmt.db.get",
+    "domain": "management",
+    "title": "Get Database Resource Details",
+    "description": "Returns full configuration details for a specific database resource including path, memory settings, and JVM properties.",
+    "keywords": [
+      "database",
+      "resource",
+      "details",
+      "configuration",
+      "path",
+      "memory",
+      "db"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "product",
+        "module",
+        "name"
+      ],
+      "properties": {
+        "product": {
+          "type": "string",
+          "description": "Product name (e.g. 'GlobalGeocode')"
+        },
+        "module": {
+          "type": "string",
+          "description": "Module name (e.g. 'GlobalGeocode')"
+        },
+        "name": {
+          "type": "string",
+          "description": "Resource name (e.g. 'USA-TOMTOM')"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "product": "GlobalGeocode",
+          "module": "GlobalGeocode",
+          "name": "USA-TOMTOM"
+        },
+        "output": {
+          "name": "USA-TOMTOM",
+          "product": "GlobalGeocode",
+          "moduleLabel": "Global Geocode Dataset",
+          "maxActive": 4,
+          "properties": {
+            "BASE_DB_PATH": "${spectrum.spd.geocoding-all/geocoding-all/USA-TomTom_202512}"
+          },
+          "minimumMemory": 2048
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/managers/PlatformConfiguration/resource/dbresources/{product}/{module}/{name}",
+      "op_name": null,
+      "soap_operation": null,
+      "soap_namespace": null,
+      "soap_action": null,
+      "response_xpath": null,
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": "product, module, and name are path parameters. Use mgmt.db.list first to discover valid values (e.g. product=GlobalGeocode, module=GlobalGeocode, name=USA-TOMTOM)."
+  },
+  {
+    "action_id": "mgmt.geocode_config.dictionaries",
+    "domain": "management",
+    "title": "List Geocoding Dictionaries",
+    "description": "Returns all configured geocoding dictionaries with their country coverage and installation status. Optionally filter by country ISO3 code.",
+    "keywords": [
+      "geocode",
+      "dictionaries",
+      "databases",
+      "installed",
+      "countries",
+      "geocoding",
+      "config"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {
+        "country": {
+          "type": "string",
+          "description": "Optional ISO3 country code to filter dictionaries (e.g. 'USA')"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "dictionaries": [
+            {
+              "repositoryName": "us.gsd",
+              "source": "TOMTOM",
+              "customDictionary": false
+            }
+          ]
+        }
+      },
+      {
+        "input": {
+          "country": "USA"
+        },
+        "output": {
+          "dictionaries": [
+            {
+              "repositoryName": "us.gsd",
+              "source": "TOMTOM",
+              "customDictionary": false
+            }
+          ]
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/rest/GlobalGeocode/dictionaries.json",
+      "op_name": null,
+      "soap_operation": null,
+      "soap_namespace": null,
+      "soap_action": null,
+      "response_xpath": null,
+      "param_prefix": null,
+      "response_key": "dictionaries",
+      "body_builder": null
+    },
+    "notes": "Uses the GlobalGeocode REST API. Pass country=USA (or other ISO3) to filter. Returns array of dictionary objects with repositoryName, source, vintage."
+  },
+  {
+    "action_id": "mgmt.geocode_config.countries",
+    "domain": "management",
+    "title": "List Geocoding Countries",
+    "description": "Returns the list of countries and territories with configured geocoding data on this Spectrum instance.",
+    "keywords": [
+      "countries",
+      "territories",
+      "geocoding",
+      "configured",
+      "coverage",
+      "supported",
+      "global"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "supportedCountries": [
+            "USA",
+            "PRI",
+            "GUM",
+            "ASM",
+            "VIR",
+            "MNP",
+            "PLW"
+          ]
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/rest/GlobalGeocode/capabilities",
+      "op_name": null,
+      "soap_operation": null,
+      "soap_namespace": null,
+      "soap_action": null,
+      "response_xpath": null,
+      "param_prefix": null,
+      "response_key": "supportedCountries",
+      "body_builder": null
+    },
+    "notes": "Uses the GlobalGeocode capabilities REST endpoint. Returns ISO3 country/territory codes for all installed geocoding databases."
+  },
+  {
+    "action_id": "mgmt.geocode_config.capabilities",
+    "domain": "management",
+    "title": "Get Geocoding Capabilities",
+    "description": "Returns the geocoding capabilities installed on this Spectrum instance — engines, supported countries, operations, and precision levels.",
+    "keywords": [
+      "capabilities",
+      "geocoding",
+      "precision",
+      "rooftop",
+      "installed",
+      "licensed",
+      "engines",
+      "operations"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "serviceName": "GeocodeService",
+          "coreVersion": "1.0",
+          "geocodingEngines": [
+            "United States of America"
+          ],
+          "supportedCountries": [
+            "USA",
+            "PRI"
+          ],
+          "supportedOperations": [
+            {
+              "name": "geocode"
+            },
+            {
+              "name": "reverseGeocode"
+            }
+          ]
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/rest/GlobalGeocode/capabilities",
+      "op_name": null,
+      "soap_operation": null,
+      "soap_namespace": null,
+      "soap_action": null,
+      "response_xpath": null,
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": "Uses the GlobalGeocode REST capabilities endpoint. Returns the full capabilities object including engine names, supported countries/territories, and available operations."
+  },
+  {
+    "action_id": "mgmt.geocode_config.typeahead_dbs",
+    "domain": "management",
+    "title": "List TypeAhead Databases",
+    "description": "Returns the names of all installed type-ahead address autocomplete databases.",
+    "keywords": [
+      "typeahead",
+      "autocomplete",
+      "address",
+      "databases",
+      "dictionaries"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/TypeAheadDictionaryManagerService",
+      "op_name": null,
+      "soap_operation": "getAllDBNames",
+      "soap_namespace": "http://ws.managers.gav.spectrum.pb.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.geocode_config.full_config",
+    "domain": "management",
+    "title": "Get Full Geocode Configuration",
+    "description": "Returns the complete geocoding configuration including all dictionary paths, country settings, and engine parameters.",
+    "keywords": [
+      "geocode",
+      "configuration",
+      "settings",
+      "full",
+      "complete",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/managers/GlobalGeocodeConfiguration",
+      "op_name": null,
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null,
+      "soap_action": null,
+      "soap_operation": null,
+      "soap_namespace": null,
+      "response_xpath": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.job.list",
+    "domain": "management",
+    "title": "List Jobs",
+    "description": "Returns a paginated list of all batch jobs with their execution status, start/end times, and record counts.",
+    "keywords": [
+      "job",
+      "list",
+      "history",
+      "batch",
+      "jobs",
+      "status",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {
+        "pageSize": {
+          "type": "integer",
+          "default": 20,
+          "description": "Number of jobs per page"
+        },
+        "pageNumber": {
+          "type": "integer",
+          "default": 0,
+          "description": "Zero-based page number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/JobManagerService",
+      "op_name": null,
+      "soap_operation": "listJobs",
+      "soap_namespace": "http://job.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.job.get",
+    "domain": "management",
+    "title": "Get Job Details",
+    "description": "Returns full details for a specific batch job including execution state, timing, and record counts.",
+    "keywords": [
+      "job",
+      "status",
+      "execution",
+      "state",
+      "details",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "jobId"
+      ],
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "description": "Job ID returned from submit or list"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/JobManagerService",
+      "op_name": null,
+      "soap_operation": "getJob",
+      "soap_namespace": "http://job.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null,
+      "soap_positional_args": true
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.job.submit",
+    "domain": "management",
+    "title": "Submit Batch Job",
+    "description": "Submits a new batch job for a named dataflow. Returns the jobId for status tracking.",
+    "keywords": [
+      "job",
+      "submit",
+      "run",
+      "execute",
+      "batch",
+      "dataflow",
+      "start",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "dataflowName"
+      ],
+      "properties": {
+        "dataflowName": {
+          "type": "string",
+          "description": "Name of the dataflow to run"
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional job description/comment"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/JobManagerService",
+      "op_name": null,
+      "soap_operation": "submitJob",
+      "soap_namespace": "http://job.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null,
+      "soap_positional_args": true
+    },
+    "notes": "⚠️ Write operation — submits a live batch job against the named dataflow."
+  },
+  {
+    "action_id": "mgmt.job.cancel",
+    "domain": "management",
+    "title": "Cancel Job",
+    "description": "Cancels a running or queued batch job by jobId.",
+    "keywords": [
+      "job",
+      "cancel",
+      "stop",
+      "abort",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "jobId"
+      ],
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "description": "Job ID returned from submit or list"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/JobManagerService",
+      "op_name": null,
+      "soap_operation": "cancelJob",
+      "soap_namespace": "http://job.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null,
+      "soap_positional_args": true
+    },
+    "notes": "⚠️ Write operation — cancels a running or queued job."
+  },
+  {
+    "action_id": "mgmt.job.pause",
+    "domain": "management",
+    "title": "Pause Job",
+    "description": "Pauses a running batch job. Can be resumed later with mgmt.job.resume.",
+    "keywords": [
+      "job",
+      "pause",
+      "suspend",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "jobId"
+      ],
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "description": "Job ID returned from submit or list"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/JobManagerService",
+      "op_name": null,
+      "soap_operation": "pauseJob",
+      "soap_namespace": "http://job.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null,
+      "soap_positional_args": true
+    },
+    "notes": "⚠️ Write operation — pauses a running job."
+  },
+  {
+    "action_id": "mgmt.job.resume",
+    "domain": "management",
+    "title": "Resume Paused Job",
+    "description": "Resumes a previously paused batch job.",
+    "keywords": [
+      "job",
+      "resume",
+      "continue",
+      "restart",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "jobId"
+      ],
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "description": "Job ID returned from submit or list"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/JobManagerService",
+      "op_name": null,
+      "soap_operation": "resumeJob",
+      "soap_namespace": "http://job.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null,
+      "soap_positional_args": true
+    },
+    "notes": "⚠️ Write operation — resumes a paused job."
+  },
+  {
+    "action_id": "mgmt.dataflow.list",
+    "domain": "management",
+    "title": "List Dataflows",
+    "description": "Returns all dataflow descriptors with name, version, and REST exposure status.",
+    "keywords": [
+      "dataflow",
+      "list",
+      "pipeline",
+      "definitions",
+      "catalog",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/DataflowManagerService",
+      "op_name": null,
+      "soap_operation": "listDataflowDescriptors",
+      "soap_namespace": "http://dataflow.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.dataflow.get",
+    "domain": "management",
+    "title": "Get Dataflow Descriptor",
+    "description": "Returns the full descriptor for a named dataflow including stage configuration and input/output fields.",
+    "keywords": [
+      "dataflow",
+      "get",
+      "descriptor",
+      "definition",
+      "details",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "dataflowName"
+      ],
+      "properties": {
+        "dataflowName": {
+          "type": "string",
+          "description": "Name of the dataflow"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/DataflowManagerService",
+      "op_name": null,
+      "soap_operation": "getDescriptor",
+      "soap_namespace": "http://dataflow.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null,
+      "soap_positional_args": true
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.dataflow.validate",
+    "domain": "management",
+    "title": "Validate Dataflow",
+    "description": "Validates a dataflow definition and returns any configuration errors.",
+    "keywords": [
+      "dataflow",
+      "validate",
+      "check",
+      "errors",
+      "definition",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "dataflowName"
+      ],
+      "properties": {
+        "dataflowName": {
+          "type": "string",
+          "description": "Name of the dataflow to validate"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/DataflowManagerService",
+      "op_name": null,
+      "soap_operation": "validateDataflow",
+      "soap_namespace": "http://dataflow.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null,
+      "soap_positional_args": true
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.dataflow.expose",
+    "domain": "management",
+    "title": "Expose Dataflow as REST Service",
+    "description": "Exposes a dataflow as a REST service endpoint, making it callable via HTTP.",
+    "keywords": [
+      "dataflow",
+      "expose",
+      "publish",
+      "service",
+      "REST",
+      "endpoint",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "dataflowName"
+      ],
+      "properties": {
+        "dataflowName": {
+          "type": "string",
+          "description": "Name of the dataflow to expose"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/DataflowManagerService",
+      "op_name": null,
+      "soap_operation": "exposeDataflow",
+      "soap_namespace": "http://dataflow.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null,
+      "soap_positional_args": true
+    },
+    "notes": "⚠️ Write operation — exposes the dataflow as a live REST endpoint."
+  },
+  {
+    "action_id": "mgmt.dataflow.unexpose",
+    "domain": "management",
+    "title": "Unexpose Dataflow REST Service",
+    "description": "Removes a dataflow's REST service exposure, making it no longer callable via HTTP.",
+    "keywords": [
+      "dataflow",
+      "unexpose",
+      "unpublish",
+      "remove",
+      "service",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "dataflowName"
+      ],
+      "properties": {
+        "dataflowName": {
+          "type": "string",
+          "description": "Name of the dataflow to unexpose"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/DataflowManagerService",
+      "op_name": null,
+      "soap_operation": "unExposeDataflow",
+      "soap_namespace": "http://dataflow.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null,
+      "soap_positional_args": true
+    },
+    "notes": "⚠️ Write operation — removes the dataflow REST endpoint."
+  },
+  {
+    "action_id": "mgmt.dataflow.export",
+    "domain": "management",
+    "title": "Export Dataflow Definition",
+    "description": "Exports a dataflow definition as XML for backup or transfer to another Spectrum instance.",
+    "keywords": [
+      "dataflow",
+      "export",
+      "download",
+      "xml",
+      "definition",
+      "backup",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "dataflowName"
+      ],
+      "properties": {
+        "dataflowName": {
+          "type": "string",
+          "description": "Name of the dataflow to export"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/DataflowManagerService",
+      "op_name": null,
+      "soap_operation": "exportDataflow",
+      "soap_namespace": "http://dataflow.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null,
+      "soap_positional_args": true
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.dataflow.import",
+    "domain": "management",
+    "title": "Import Dataflow Definition",
+    "description": "Imports a dataflow XML definition into the Spectrum server.",
+    "keywords": [
+      "dataflow",
+      "import",
+      "upload",
+      "xml",
+      "definition",
+      "deploy",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "arg0"
+      ],
+      "properties": {
+        "arg0": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Dataflow XML definition string (Spring XML beans format)"
+        },
+        "arg1": {
+          "type": "boolean",
+          "description": "Overwrite existing dataflow with same name (default: true)",
+          "default": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "arg0": "<beans>...</beans>",
+          "arg1": true
+        },
+        "output": {
+          "return": {
+            "name": "MyDataflow"
+          }
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/DataflowManagerService",
+      "op_name": null,
+      "soap_operation": "importDataflow",
+      "soap_namespace": "http://dataflow.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": "⚠️ Write operation — imports a dataflow XML definition."
+  },
+  {
+    "action_id": "mgmt.dataflow.list_stages",
+    "domain": "management",
+    "title": "List Available Stage Types",
+    "description": "Returns all available processing stage types that can be used in dataflow definitions.",
+    "keywords": [
+      "stages",
+      "types",
+      "components",
+      "processing",
+      "dataflow",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/StageManagerService",
+      "op_name": null,
+      "soap_operation": "getStageDescriptors",
+      "soap_namespace": "http://stage.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.dataflow.list_adapters",
+    "domain": "management",
+    "title": "List REST Adapters",
+    "description": "Returns available REST input and output adapters for dataflow service exposure.",
+    "keywords": [
+      "adapters",
+      "input",
+      "output",
+      "REST",
+      "connectors",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/RESTExposureManagerService",
+      "op_name": null,
+      "soap_operation": "listInputAdapters",
+      "soap_namespace": "http://rest.webservice.dataflow.ws.core.runtime.server.platform.spectrum.pb.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.processflow.list",
+    "domain": "management",
+    "title": "List Process Flows",
+    "description": "Returns all process flow descriptors with name and exposure status.",
+    "keywords": [
+      "processflow",
+      "list",
+      "scheduled",
+      "pipeline",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/ProcessFlowManagerService",
+      "op_name": null,
+      "soap_operation": "listAllDescriptors",
+      "soap_namespace": "http://processflow.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.processflow.status",
+    "domain": "management",
+    "title": "Get Process Flow Status",
+    "description": "Returns the execution status of a named process flow including state, timing, and record counts.",
+    "keywords": [
+      "processflow",
+      "status",
+      "state",
+      "execution",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "processFlowName"
+      ],
+      "properties": {
+        "processFlowName": {
+          "type": "string",
+          "description": "Name of the process flow"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/ProcessFlowManagerService",
+      "op_name": null,
+      "soap_operation": "getProcessFlowStatus",
+      "soap_namespace": "http://processflow.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.processflow.start",
+    "domain": "management",
+    "title": "Start Process Flow",
+    "description": "Starts a named process flow for execution.",
+    "keywords": [
+      "processflow",
+      "start",
+      "run",
+      "trigger",
+      "scheduled",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "processFlowName"
+      ],
+      "properties": {
+        "processFlowName": {
+          "type": "string",
+          "description": "Name of the process flow to start"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/ProcessFlowManagerService",
+      "op_name": null,
+      "soap_operation": "startProcessFlow",
+      "soap_namespace": "http://processflow.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": "⚠️ Write operation — starts a process flow."
+  },
+  {
+    "action_id": "mgmt.processflow.stop",
+    "domain": "management",
+    "title": "Stop Process Flow",
+    "description": "Stops a running process flow.",
+    "keywords": [
+      "processflow",
+      "stop",
+      "halt",
+      "cancel",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "processFlowName"
+      ],
+      "properties": {
+        "processFlowName": {
+          "type": "string",
+          "description": "Name of the process flow to stop"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/ProcessFlowManagerService",
+      "op_name": null,
+      "soap_operation": "stopProcessFlow",
+      "soap_namespace": "http://processflow.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": "⚠️ Write operation — stops a running process flow."
+  },
+  {
+    "action_id": "mgmt.processflow.export",
+    "domain": "management",
+    "title": "Export Process Flow",
+    "description": "Exports a process flow definition as XML for backup or transfer.",
+    "keywords": [
+      "processflow",
+      "export",
+      "xml",
+      "definition",
+      "backup",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "processFlowName"
+      ],
+      "properties": {
+        "processFlowName": {
+          "type": "string",
+          "description": "Name of the process flow to export"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/ProcessFlowManagerService",
+      "op_name": null,
+      "soap_operation": "exportProcessFlow",
+      "soap_namespace": "http://processflow.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.processflow.import",
+    "domain": "management",
+    "title": "Import Process Flow",
+    "description": "Imports a process flow XML definition into the Spectrum server.",
+    "keywords": [
+      "processflow",
+      "import",
+      "xml",
+      "definition",
+      "deploy",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "processFlowXml"
+      ],
+      "properties": {
+        "processFlowXml": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Process flow XML definition string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/ProcessFlowManagerService",
+      "op_name": null,
+      "soap_operation": "importProcessFlow",
+      "soap_namespace": "http://processflow.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": "⚠️ Write operation — imports a process flow XML definition."
+  },
+  {
+    "action_id": "mgmt.datasource.list",
+    "domain": "management",
+    "title": "List Data Source Connections",
+    "description": "Returns all configured database and file connections with their names, types, and status.",
+    "keywords": [
+      "datasource",
+      "connection",
+      "database",
+      "list",
+      "connections",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/DataSourceManagerService",
+      "op_name": null,
+      "soap_operation": "getConnections",
+      "soap_namespace": "http://datasource.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.datasource.get",
+    "domain": "management",
+    "title": "Get Data Source Connection",
+    "description": "Returns full details for a named database or file connection.",
+    "keywords": [
+      "datasource",
+      "connection",
+      "details",
+      "database",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "connectionName"
+      ],
+      "properties": {
+        "connectionName": {
+          "type": "string",
+          "description": "Name of the connection"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/DataSourceManagerService",
+      "op_name": null,
+      "soap_operation": "getConnectionByName",
+      "soap_namespace": "http://datasource.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.datasource.test",
+    "domain": "management",
+    "title": "Test Data Source Connection",
+    "description": "Tests connectivity to a named data source. Returns success/failure with error details.",
+    "keywords": [
+      "datasource",
+      "test",
+      "connectivity",
+      "ping",
+      "connection",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "connectionName"
+      ],
+      "properties": {
+        "connectionName": {
+          "type": "string",
+          "description": "Name of the connection to test"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/DataSourceManagerService",
+      "op_name": null,
+      "soap_operation": "testConnection",
+      "soap_namespace": "http://datasource.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.datasource.create",
+    "domain": "management",
+    "title": "Create Data Source Connection",
+    "description": "Creates a new database connection with the specified driver and URL.",
+    "keywords": [
+      "datasource",
+      "create",
+      "connection",
+      "database",
+      "new",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "connectionName",
+        "driverName",
+        "url"
+      ],
+      "properties": {
+        "connectionName": {
+          "type": "string",
+          "description": "Name for the new connection"
+        },
+        "driverName": {
+          "type": "string",
+          "description": "JDBC driver class name"
+        },
+        "url": {
+          "type": "string",
+          "description": "JDBC connection URL"
+        },
+        "username": {
+          "type": "string",
+          "description": "Database username"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/DataSourceManagerService",
+      "op_name": null,
+      "soap_operation": "createConnection",
+      "soap_namespace": "http://datasource.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": "⚠️ Write operation — creates a new database connection."
+  },
+  {
+    "action_id": "mgmt.datasource.delete",
+    "domain": "management",
+    "title": "Delete Data Source Connection",
+    "description": "Permanently deletes a named data source connection.",
+    "keywords": [
+      "datasource",
+      "delete",
+      "remove",
+      "connection",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "connectionName"
+      ],
+      "properties": {
+        "connectionName": {
+          "type": "string",
+          "description": "Name of the connection to delete"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/DataSourceManagerService",
+      "op_name": null,
+      "soap_operation": "deleteConnection",
+      "soap_namespace": "http://datasource.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": "⚠️ Write operation — permanently deletes a connection."
+  },
+  {
+    "action_id": "mgmt.datasource.list_file_servers",
+    "domain": "management",
+    "title": "List File Server Connections",
+    "description": "Returns all configured file server connections available for dataflow I/O.",
+    "keywords": [
+      "file",
+      "server",
+      "connections",
+      "fileserver",
+      "list",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/FileServerManagerService",
+      "op_name": null,
+      "soap_operation": "listFileServerConnections",
+      "soap_namespace": "http://fileserver.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.datasource.browse_files",
+    "domain": "management",
+    "title": "Browse File Server Directory",
+    "description": "Lists files and subdirectories at a given path on the file server.",
+    "keywords": [
+      "files",
+      "browse",
+      "directory",
+      "listing",
+      "path",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Directory path to browse"
+        },
+        "connectionName": {
+          "type": "string",
+          "description": "Optional file server connection name"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/FileServerManagerService",
+      "op_name": null,
+      "soap_operation": "findDirectoryItems",
+      "soap_namespace": "http://fileserver.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.admin.license",
+    "domain": "management",
+    "title": "Get Full License Details",
+    "description": "Returns full licence details including all entitled modules, feature flags, and expiry information.",
+    "keywords": [
+      "license",
+      "licence",
+      "entitlement",
+      "modules",
+      "expiry",
+      "management",
+      "admin"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/LicenseManagerService",
+      "op_name": null,
+      "soap_operation": "getLicense",
+      "soap_namespace": "http://license.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.admin.version_history",
+    "domain": "management",
+    "title": "Get Entity Version History",
+    "description": "Returns the version history for a named dataflow or process flow, including commit timestamps and authors.",
+    "keywords": [
+      "version",
+      "history",
+      "versions",
+      "dataflow",
+      "processflow",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "entityName",
+        "entityType"
+      ],
+      "properties": {
+        "entityName": {
+          "type": "string",
+          "description": "Name of the dataflow or process flow"
+        },
+        "entityType": {
+          "type": "string",
+          "description": "Entity type: 'Dataflow' or 'ProcessFlow' (case-sensitive)",
+          "enum": [
+            "Dataflow",
+            "ProcessFlow"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/VersionManagerService",
+      "op_name": null,
+      "soap_operation": "getVersionHistory",
+      "soap_namespace": "http://versioning.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null,
+      "soap_positional_args": true
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.admin.list_folders",
+    "domain": "management",
+    "title": "List Repository Folders",
+    "description": "Returns the root folder structure in the Spectrum repository for organising dataflows and resources.",
+    "keywords": [
+      "folders",
+      "repository",
+      "structure",
+      "list",
+      "management",
+      "admin"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/FolderManagerService",
+      "op_name": null,
+      "soap_operation": "getRootFolders",
+      "soap_namespace": "http://folder.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.admin.check_permission",
+    "domain": "management",
+    "title": "Check User Permission",
+    "description": "Checks whether the current user has a specified permission on a named entity. Returns true/false.",
+    "keywords": [
+      "permission",
+      "acl",
+      "access",
+      "control",
+      "check",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "permission"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Name/ID of the entity to check (e.g. 'ValidateAddress', 'admin')"
+        },
+        "type": {
+          "type": "string",
+          "description": "Entity type (e.g. 'service', 'dataflow', 'user', 'role')"
+        },
+        "permission": {
+          "type": "integer",
+          "description": "Permission bitmask: READ=1, WRITE=2, EXECUTE=4",
+          "enum": [
+            1,
+            2,
+            4
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "id": "ValidateAddress",
+          "type": "service",
+          "permission": 4
+        },
+        "output": {
+          "return": true
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/AclManagerService",
+      "op_name": null,
+      "soap_operation": "hasPermission",
+      "soap_namespace": "http://access.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.admin.notification_status",
+    "domain": "management",
+    "title": "Get Notification Status",
+    "description": "Returns whether the notification system is enabled and what transport (email, etc.) is configured.",
+    "keywords": [
+      "notification",
+      "email",
+      "alert",
+      "status",
+      "transport",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/NotificationManagerService",
+      "op_name": null,
+      "soap_operation": "isEnabled",
+      "soap_namespace": "http://notification.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.admin.list_reports",
+    "domain": "management",
+    "title": "List Report Templates",
+    "description": "Returns all available report template descriptors for system and custom reports.",
+    "keywords": [
+      "reports",
+      "templates",
+      "list",
+      "management",
+      "admin"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [],
+      "properties": {},
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {},
+        "output": {
+          "status": "ok"
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap",
+      "method": "POST",
+      "path": "/managers/ReportManagerService",
+      "op_name": null,
+      "soap_operation": "listAllReportTemplateDescriptors",
+      "soap_namespace": "http://report.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": null
+  },
+  {
+    "action_id": "mgmt.job.executor.start",
+    "domain": "management",
+    "title": "Start Job via Executor",
+    "description": "Submits and starts a job for the given exposed job definition (dataflow) through the Job Executor agent. Returns the jobId, job number, and runtime connection info for tracking execution.",
+    "keywords": [
+      "job",
+      "start",
+      "execute",
+      "submit",
+      "batch",
+      "dataflow",
+      "executor",
+      "run",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "jobDefinitionId"
+      ],
+      "properties": {
+        "jobDefinitionId": {
+          "type": "string",
+          "description": "ID of the exposed job definition (dataflow) to run, as registered in the Spectrum exposure configuration"
+        },
+        "optionsMap": {
+          "type": "object",
+          "description": "Key-value runtime options passed to the job",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "dataflowOptions": {
+          "type": "object",
+          "description": "Key-value dataflow-level options",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "locationsMap": {
+          "type": "object",
+          "description": "Override stream input/output locations per stage name. Each value is a StreamLocation with 'url' and optional 'encoding'.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "URL of the stream location"
+              },
+              "encoding": {
+                "type": "string",
+                "description": "Optional character encoding (e.g. UTF-8)"
+              }
+            }
+          }
+        },
+        "locationsSchemaMap": {
+          "type": "object",
+          "description": "Override schema locations per stage name.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "URL of the schema location"
+              },
+              "encoding": {
+                "type": "string",
+                "description": "Optional character encoding"
+              }
+            }
+          }
+        },
+        "notificationAddresses": {
+          "type": "array",
+          "description": "Email addresses to notify on job completion or failure",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "jobDefinitionId": "MyBatchDataflow",
+          "optionsMap": {},
+          "dataflowOptions": {}
+        },
+        "output": {
+          "jobId": "job-12345",
+          "jobNum": 42,
+          "runtimeHostname": "spectrum-host",
+          "runtimePort": 8080
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "soap_job_submit",
+      "method": "POST",
+      "path": "/managers/JobManagerService",
+      "op_name": null,
+      "soap_operation": "submitJob",
+      "soap_namespace": "http://job.managers.dcg.g1.com/",
+      "soap_action": null,
+      "response_xpath": "return",
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": "jobDefinitionId must match the dataflow name on the Spectrum server. Internally fetches the full DataflowDefinition via DataflowManagerService.get then submits via JobManagerService.submitJob. Use mgmt.job.executor.state to poll for completion."
+  },
+  {
+    "action_id": "mgmt.job.executor.state",
+    "domain": "management",
+    "title": "Get Job Execution State",
+    "description": "Returns the current execution state string of a running or completed job submitted via the Job Executor agent (e.g. RUNNING, FINISHED, FAILED, CANCELLED).",
+    "keywords": [
+      "job",
+      "state",
+      "status",
+      "execution",
+      "running",
+      "finished",
+      "failed",
+      "executor",
+      "batch",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "jobId"
+      ],
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "description": "Job ID returned from mgmt.job.executor.start"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "jobId": "job-12345"
+        },
+        "output": "RUNNING"
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/jobexecutor/job/{jobId}/state",
+      "op_name": null,
+      "soap_operation": null,
+      "soap_namespace": null,
+      "soap_action": null,
+      "response_xpath": null,
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": "jobId is a path parameter. Returns a plain string representing the job state (RUNNING, FINISHED, FAILED, CANCELLED). Poll this endpoint until FINISHED before calling mgmt.job.executor.result."
+  },
+  {
+    "action_id": "mgmt.job.executor.comment",
+    "domain": "management",
+    "title": "Add Comment to Job Execution",
+    "description": "Appends a text comment to a job execution record for auditing, traceability, or operational notes. No response body on success.",
+    "keywords": [
+      "job",
+      "comment",
+      "annotate",
+      "note",
+      "audit",
+      "executor",
+      "batch",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "jobId",
+        "comment"
+      ],
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "description": "Job ID to annotate"
+        },
+        "comment": {
+          "type": "string",
+          "description": "Comment text to append to the job execution record"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "jobId": "job-12345",
+          "comment": "Triggered by nightly ETL pipeline on 2026-06-01"
+        },
+        "output": {}
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "PUT",
+      "path": "/jobexecutor/job/{jobId}/comments",
+      "op_name": null,
+      "soap_operation": null,
+      "soap_namespace": null,
+      "soap_action": null,
+      "response_xpath": null,
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": "jobId is a path parameter. The comment string is sent as a JSON body. Returns 204 No Content on success. Comments are retrievable via mgmt.job.executor.result."
+  },
+  {
+    "action_id": "mgmt.job.executor.result",
+    "domain": "management",
+    "title": "Get Job Execution Result",
+    "description": "Returns the full execution result for a completed job submitted via the Job Executor agent, including start/end times, record counts (succeeded/failed/malformed), report descriptors, and any comments.",
+    "keywords": [
+      "job",
+      "result",
+      "execution",
+      "records",
+      "succeeded",
+      "failed",
+      "malformed",
+      "report",
+      "executor",
+      "batch",
+      "management"
+    ],
+    "inputs_schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "required": [
+        "jobId"
+      ],
+      "properties": {
+        "jobId": {
+          "type": "string",
+          "description": "Job ID returned from mgmt.job.executor.start"
+        }
+      },
+      "additionalProperties": false
+    },
+    "examples": [
+      {
+        "input": {
+          "jobId": "job-12345"
+        },
+        "output": {
+          "jobNum": 42,
+          "started": "2026-01-01T10:00:00Z",
+          "finished": "2026-01-01T10:05:00Z",
+          "recordsSucceeded": 10000,
+          "recordsFailed": 0,
+          "recordsMalformed": 12,
+          "reportInfo": [
+            "rpt-001,PDF",
+            "rpt-002,CSV"
+          ],
+          "comments": []
+        }
+      }
+    ],
+    "mapping": {
+      "operation": "rest",
+      "method": "GET",
+      "path": "/jobexecutor/job/{jobId}/result",
+      "op_name": null,
+      "soap_operation": null,
+      "soap_namespace": null,
+      "soap_action": null,
+      "response_xpath": null,
+      "param_prefix": null,
+      "response_key": null,
+      "body_builder": null
+    },
+    "notes": "jobId is a path parameter. Call mgmt.job.executor.state first to confirm FINISHED status before fetching results. reportInfo entries are formatted as 'reportId,outputFormat' strings (e.g. 'rpt-001,PDF')."
+  }
+]

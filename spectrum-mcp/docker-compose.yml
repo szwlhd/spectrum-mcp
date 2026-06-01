@@ -1,0 +1,33 @@
+services:
+  dcg-proxy:
+    image: nginx:alpine
+    container_name: dcg-proxy
+    network_mode: host
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+
+  spectrum-mcp:
+    build: .
+    container_name: spectrum-mcp
+    # host networking lets the container reach Spectrum at 127.0.0.1:18080
+    network_mode: host
+    environment:
+      MCP_TRANSPORT: ${MCP_TRANSPORT:-http}
+      MCP_HTTP_HOST: ${MCP_HTTP_HOST:-0.0.0.0}
+      MCP_HTTP_PORT: ${MCP_HTTP_PORT:-8000}
+      MCP_API_KEY: ${MCP_API_KEY:-}
+      SPECTRUM_BASE_URL: ${SPECTRUM_BASE_URL:-http://127.0.0.1:18080}
+      SPECTRUM_USERNAME: ${SPECTRUM_USERNAME}
+      SPECTRUM_PASSWORD: ${SPECTRUM_PASSWORD}
+      SPECTRUM_TOKEN_TTL: ${SPECTRUM_TOKEN_TTL:-60}
+    restart: unless-stopped
+    depends_on:
+      - dcg-proxy
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://127.0.0.1:${MCP_HTTP_PORT:-8000}/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

@@ -1,0 +1,69 @@
+# Smithery configuration for spectrum-mcp
+# See https://smithery.ai/docs/config for reference
+
+name: spectrum-mcp
+displayName: Precisely Spectrum MCP Connector
+description: >
+  MCP server for Precisely Spectrum Technology Platform. Exposes 64 actions
+  across addressing, geocoding, data quality, and management domains through
+  3 stable MCP tools — search, describe, and execute. Supports address
+  validation, geocoding, batch job execution, dataflow management, and more.
+
+version: "0.1.0"
+license: MIT
+
+categories:
+  - data
+  - enterprise
+  - geocoding
+
+keywords:
+  - spectrum
+  - precisely
+  - address-validation
+  - geocoding
+  - dataflow
+  - batch-jobs
+  - enterprise
+
+# How the server is started (stdio transport)
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required:
+      - spectrumBaseUrl
+      - spectrumUsername
+      - spectrumPassword
+    properties:
+      spectrumBaseUrl:
+        type: string
+        title: Spectrum Base URL
+        description: Base URL of your Spectrum server (e.g. http://localhost:18080)
+        default: http://localhost:18080
+      spectrumUsername:
+        type: string
+        title: Username
+        description: Spectrum login username
+        default: admin
+      spectrumPassword:
+        type: string
+        title: Password
+        description: Spectrum login password
+        format: password
+      spectrumTokenTtl:
+        type: integer
+        title: Token TTL (minutes)
+        description: Bearer token lifetime in minutes
+        default: 60
+  commandFunction: |-
+    (config) => ({
+      command: "python",
+      args: ["-m", "connector"],
+      env: {
+        SPECTRUM_BASE_URL: config.spectrumBaseUrl,
+        SPECTRUM_USERNAME: config.spectrumUsername,
+        SPECTRUM_PASSWORD: config.spectrumPassword,
+        SPECTRUM_TOKEN_TTL: String(config.spectrumTokenTtl ?? 60)
+      }
+    })

@@ -1,0 +1,10 @@
+{
+  "servers": {
+    "spectrum-mcp": {
+      "command": "/Users/arslan.afzal/sandbox/spectrum-server/spectrum-mcp/.venv/bin/python",
+      "args": ["-m", "connector"],
+      "cwd": "/Users/arslan.afzal/sandbox/spectrum-server/spectrum-mcp"
+    }
+  }
+}
+

@@ -1,0 +1,10 @@
+{
+  "servers": {
+    "spectrum-mcp": {
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "args": ["-m", "connector"],
+      "cwd": "${workspaceFolder}"
+    }
+  }
+}
+
